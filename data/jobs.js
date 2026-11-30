@@ -1,0 +1,198 @@
+/**
+ * data/jobs.js
+ * Sample job dataset — 20 entries covering all 10 role categories.
+ * Loaded into the Hash Table + Inverted Index on startup.
+ */
+
+export const SAMPLE_JOBS = [
+  // ── Security Analyst ──────────────────────────────────────────
+  {
+    title   : 'Junior Security Analyst',
+    company : 'CyberShield Pvt Ltd',
+    role    : 'Security Analyst',
+    salary  : 7,
+    loc     : 'Bengaluru',
+    skills  : ['Network Security','SIEM','Linux','Python','Wireshark'],
+    desc    : 'Monitor network traffic, analyse SIEM alerts, and respond to Level-1 incidents.',
+  },
+  {
+    title   : 'Senior Security Analyst',
+    company : 'Infosys Security Practice',
+    role    : 'Security Analyst',
+    salary  : 15,
+    loc     : 'Hyderabad',
+    skills  : ['Network Security','SIEM','Incident Response','Threat Intelligence','Python','Wireshark','Vulnerability Assessment'],
+    desc    : 'Lead threat-hunting activities and mentor junior analysts.',
+  },
+  // ── SOC Analyst ───────────────────────────────────────────────
+  {
+    title   : 'SOC Analyst (L1)',
+    company : 'TechDefend India',
+    role    : 'SOC Analyst',
+    salary  : 6,
+    loc     : 'Noida',
+    skills  : ['SOC Operations','SIEM','Log Analysis','Incident Response','Linux'],
+    desc    : 'First-level triage of security alerts in a 24×7 SOC environment.',
+  },
+  {
+    title   : 'SOC Analyst (L2)',
+    company : 'SecOps Hub',
+    role    : 'SOC Analyst',
+    salary  : 11,
+    loc     : 'Remote',
+    skills  : ['SOC Operations','SIEM','Threat Hunting','Incident Response','Python','Wireshark','Log Analysis'],
+    desc    : 'Investigate escalated incidents, build detection rules, and perform threat hunting.',
+  },
+  // ── Penetration Tester ────────────────────────────────────────
+  {
+    title   : 'Penetration Tester',
+    company : 'RedTeam Labs',
+    role    : 'Penetration Tester',
+    salary  : 10,
+    loc     : 'Delhi',
+    skills  : ['Penetration Testing','Kali Linux','Burp Suite','Python','Metasploit Framework','OSINT','Nmap'],
+    desc    : 'Conduct web and network penetration tests for clients across BFSI and healthcare.',
+  },
+  {
+    title   : 'Senior Penetration Tester',
+    company : 'Synack India',
+    role    : 'Penetration Tester',
+    salary  : 22,
+    loc     : 'Remote',
+    skills  : ['Penetration Testing','Kali Linux','Burp Suite','Metasploit Framework','Python','Cryptography','Reverse Engineering','OSINT'],
+    desc    : 'Red team engagements, exploit development, and security research.',
+  },
+  // ── Cloud Security ────────────────────────────────────────────
+  {
+    title   : 'Cloud Security Engineer',
+    company : 'CloudSafe Solutions',
+    role    : 'Cloud Security Engineer',
+    salary  : 14,
+    loc     : 'Pune',
+    skills  : ['AWS Cloud','IAM','Terraform','Docker','Kubernetes','Python','Compliance'],
+    desc    : 'Design and implement cloud-native security controls on AWS.',
+  },
+  {
+    title   : 'Cloud Security Architect',
+    company : 'Wipro Cloud',
+    role    : 'Cloud Security Engineer',
+    salary  : 26,
+    loc     : 'Bengaluru',
+    skills  : ['AWS Cloud','Microsoft Azure','IAM','Zero Trust','Terraform','Kubernetes','Compliance','Python','Risk Management'],
+    desc    : 'Architect multi-cloud security postures and lead CSPM initiatives.',
+  },
+  // ── DevSecOps ─────────────────────────────────────────────────
+  {
+    title   : 'DevSecOps Engineer',
+    company : 'DevOps Corp',
+    role    : 'DevSecOps Engineer',
+    salary  : 16,
+    loc     : 'Hyderabad',
+    skills  : ['DevSecOps','CI/CD','Docker','Kubernetes','Python','Bash','AWS Cloud'],
+    desc    : 'Integrate security tooling (SAST/DAST/SCA) into CI/CD pipelines.',
+  },
+  {
+    title   : 'Senior DevSecOps Engineer',
+    company : 'TCS Digital',
+    role    : 'DevSecOps Engineer',
+    salary  : 22,
+    loc     : 'Chennai',
+    skills  : ['DevSecOps','CI/CD','Docker','Kubernetes','Terraform','Python','Bash','Linux','IAM','Compliance'],
+    desc    : 'Own the security pipeline for 30+ microservices across hybrid cloud.',
+  },
+  // ── Data Scientist ────────────────────────────────────────────
+  {
+    title   : 'Data Scientist',
+    company : 'DataMinds Analytics',
+    role    : 'Data Scientist',
+    salary  : 12,
+    loc     : 'Bengaluru',
+    skills  : ['Python','Machine Learning','Deep Learning','TensorFlow','SQL','Scikit-learn','Pandas'],
+    desc    : 'Build and deploy ML models for customer churn prediction.',
+  },
+  {
+    title   : 'Senior Data Scientist',
+    company : 'Fractal Analytics',
+    role    : 'Data Scientist',
+    salary  : 22,
+    loc     : 'Mumbai',
+    skills  : ['Python','Machine Learning','Deep Learning','TensorFlow','PyTorch','SQL','Statistics','Pandas','Apache Spark'],
+    desc    : 'Lead NLP and recommendation system initiatives for top FMCG clients.',
+  },
+  // ── Backend Developer ─────────────────────────────────────────
+  {
+    title   : 'Backend Developer',
+    company : 'Fintech Startup',
+    role    : 'Backend Developer',
+    salary  : 9,
+    loc     : 'Bengaluru',
+    skills  : ['Python','Node.js','SQL','MongoDB','Docker','REST APIs','Git'],
+    desc    : 'Build RESTful APIs for a payments platform handling 1M+ daily transactions.',
+  },
+  {
+    title   : 'Senior Backend Engineer',
+    company : 'Razorpay',
+    role    : 'Backend Developer',
+    salary  : 20,
+    loc     : 'Bengaluru',
+    skills  : ['Python','Java','Node.js','SQL','PostgreSQL','Redis','Docker','Kubernetes','Microservices'],
+    desc    : 'Own backend services for Razorpay Payouts; drive performance optimisation.',
+  },
+  // ── Full Stack ────────────────────────────────────────────────
+  {
+    title   : 'Full Stack Developer',
+    company : 'ProductHive',
+    role    : 'Full Stack Developer',
+    salary  : 11,
+    loc     : 'Remote',
+    skills  : ['React','Node.js','JavaScript','SQL','MongoDB','Docker','Git'],
+    desc    : 'Own end-to-end delivery of product features in a fast-moving SaaS startup.',
+  },
+  {
+    title   : 'Senior Full Stack Engineer',
+    company : 'Swiggy Tech',
+    role    : 'Full Stack Developer',
+    salary  : 18,
+    loc     : 'Bengaluru',
+    skills  : ['React','Node.js','TypeScript','SQL','MongoDB','Docker','Kubernetes','GraphQL'],
+    desc    : 'Lead the consumer-facing ordering experience team at Swiggy.',
+  },
+  // ── ML Engineer ───────────────────────────────────────────────
+  {
+    title   : 'ML Engineer',
+    company : 'AI Nexus',
+    role    : 'ML Engineer',
+    salary  : 18,
+    loc     : 'Hyderabad',
+    skills  : ['Python','Machine Learning','Deep Learning','PyTorch','Docker','Kubernetes','SQL'],
+    desc    : 'Productionise ML models with MLflow, FastAPI, and Kubernetes.',
+  },
+  {
+    title   : 'Senior ML Engineer',
+    company : 'Google India',
+    role    : 'ML Engineer',
+    salary  : 36,
+    loc     : 'Hyderabad',
+    skills  : ['Python','Machine Learning','Deep Learning','TensorFlow','PyTorch','Docker','Kubernetes','Apache Spark','Apache Kafka'],
+    desc    : 'Work on large-scale recommendation and ranking systems at Google Search.',
+  },
+  // ── Network Engineer ──────────────────────────────────────────
+  {
+    title   : 'Network Security Engineer',
+    company : 'NetGuard Technologies',
+    role    : 'Network Engineer',
+    salary  : 8,
+    loc     : 'Delhi',
+    skills  : ['Network Security','Firewall','VPN','Wireshark','Linux','IDS/IPS','Cisco'],
+    desc    : 'Manage firewall policies and VPN infrastructure for enterprise clients.',
+  },
+  {
+    title   : 'Senior Network Engineer',
+    company : 'Tata Communications',
+    role    : 'Network Engineer',
+    salary  : 16,
+    loc     : 'Mumbai',
+    skills  : ['Network Security','Firewall','VPN','IDS/IPS','Linux','Wireshark','Cisco','BGP/OSPF','SD-WAN'],
+    desc    : 'Design and operate Tier-1 ISP backbone and enterprise WAN solutions.',
+  },
+];

@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>AI Job Recommendation & Career Guidance Platform</title>
+<style>
+/* ── Tokens ── */
+:root{
+  --bg:#0b0f1a;--surface:#111827;--s2:#1f2937;--s3:#374151;
+  --b1:#1f2937;--b2:#374151;
+  --pri:#6366f1;--prid:#4338ca;--pril:#a5b4fc;
+  --cyan:#22d3ee;--green:#34d399;--yellow:#fbbf24;--orange:#fb923c;
+  --red:#f87171;--purple:#c084fc;
+  --txt:#f9fafb;--mut:#9ca3af;--mut2:#6b7280;
+  --r:14px;--rs:8px;--rx:5px;
+  --sh:0 4px 24px rgba(0,0,0,.45);--tr:.18s ease;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--txt);font-family:'Segoe UI',system-ui,sans-serif;font-size:14px;min-height:100vh;line-height:1.5}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--surface)}
+::-webkit-scrollbar-thumb{background:var(--b2);border-radius:3px}
+
+/* ── Nav ── */
+#nav{position:sticky;top:0;z-index:200;background:rgba(11,15,26,.93);backdrop-filter:blur(14px);border-bottom:1px solid var(--b2);display:flex;align-items:center;justify-content:space-between;padding:0 2rem;height:58px;gap:1rem}
+.logo{font-size:1.1rem;font-weight:800;letter-spacing:-.5px;background:linear-gradient(135deg,var(--pril),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;white-space:nowrap}
+.ntabs{display:flex;gap:2px;flex-wrap:nowrap}
+.ntab{background:none;border:none;color:var(--mut);padding:7px 14px;border-radius:var(--rs);cursor:pointer;font-size:.82rem;font-weight:500;transition:all var(--tr);white-space:nowrap}
+.ntab:hover{color:var(--txt);background:var(--s2)}
+.ntab.on{background:var(--pri);color:#fff}
+
+/* ── Pages ── */
+.pg{display:none;padding:2rem;max-width:1140px;margin:0 auto;animation:fi .22s ease}
+.pg.on{display:block}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.ptitle{font-size:1.5rem;font-weight:800;margin-bottom:.3rem}
+.psub{color:var(--mut);font-size:.84rem;margin-bottom:1.6rem;max-width:780px;line-height:1.6}
+
+/* ── Cards ── */
+.card{background:var(--surface);border:1px solid var(--b2);border-radius:var(--r);padding:1.4rem;margin-bottom:1.2rem}
+.ctitle{font-size:.78rem;font-weight:700;color:var(--cyan);text-transform:uppercase;letter-spacing:.07em;margin-bottom:1rem;display:flex;align-items:center;gap:7px}
+.ctitle::before{content:'';display:block;width:3px;height:13px;background:var(--pri);border-radius:2px}
+
+/* ── Grid ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+
+/* ── Forms ── */
+label{font-size:.78rem;color:var(--mut);display:block;margin-bottom:4px;font-weight:500}
+input,select,textarea{width:100%;background:var(--s2);border:1px solid var(--b2);border-radius:var(--rs);padding:9px 12px;color:var(--txt);font-size:.88rem;outline:none;transition:border var(--tr);font-family:inherit}
+input:focus,select:focus,textarea:focus{border-color:var(--pri)}
+input::placeholder{color:var(--mut2)}
+textarea{resize:vertical;min-height:70px}
+.fg{display:flex;flex-direction:column;gap:4px;margin-bottom:.9rem}
+
+/* ── Buttons ── */
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--pri);color:#fff;border:none;border-radius:var(--rs);padding:9px 20px;font-size:.85rem;cursor:pointer;font-weight:600;transition:all var(--tr);white-space:nowrap}
+.btn:hover{background:var(--prid);transform:translateY(-1px)}
+.btn:active{transform:none}
+.bsm{padding:5px 13px;font-size:.78rem}
+.bxs{padding:3px 9px;font-size:.74rem;border-radius:var(--rx)}
+.bgr{background:#059669}.bgr:hover{background:#047857}
+.byw{background:#d97706}.byw:hover{background:#b45309}
+.brd{background:#dc2626}.brd:hover{background:#b91c1c}
+.bfull{width:100%;justify-content:center}
+
+/* ── Badges ── */
+.badge{display:inline-flex;align-items:center;border-radius:20px;padding:3px 10px;font-size:.72rem;font-weight:600;white-space:nowrap}
+.bg{background:#064e3b;color:var(--green)}
+.by{background:#451a03;color:var(--yellow)}
+.br{background:#450a0a;color:var(--red)}
+.bb{background:#1e3a8a;color:#93c5fd}
+.bp{background:#3b0764;color:#d8b4fe}
+.bc{background:#0c4a6e;color:var(--cyan)}
+
+/* ── Pills ── */
+.pill{display:inline-flex;align-items:center;gap:4px;background:var(--s2);border-radius:20px;padding:3px 10px;font-size:.74rem;color:var(--mut);white-space:nowrap}
+.phave{background:#064e3b;color:var(--green)}
+.pgap{background:#450a0a;color:var(--red)}
+.prole{background:#1e1b4b;color:var(--pril);cursor:pointer;transition:background var(--tr)}
+.prole:hover{background:var(--pri);color:#fff}
+.pneu{background:var(--s2);color:var(--mut)}
+
+/* ── Tags ── */
+.tag{display:inline-flex;align-items:center;gap:5px;background:var(--pri);color:#fff;border-radius:20px;padding:4px 11px;font-size:.76rem}
+.tag .rm{cursor:pointer;opacity:.65;font-size:.8rem;line-height:1;transition:opacity var(--tr)}
+.tag .rm:hover{opacity:1}
+.tagwrap{display:flex;flex-wrap:wrap;gap:6px;min-height:38px;padding:7px;background:var(--s2);border:1px solid var(--b2);border-radius:var(--rs);margin-top:4px}
+
+/* ── Autocomplete ── */
+.acwrap{position:relative}
+.acdrop{position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--surface);border:1px solid var(--pri);border-radius:var(--rs);z-index:300;max-height:200px;overflow-y:auto;box-shadow:var(--sh)}
+.acitem{padding:8px 13px;cursor:pointer;font-size:.84rem;transition:background var(--tr);display:flex;align-items:center;gap:8px}
+.acitem:hover{background:var(--s2)}
+.acmatch{color:var(--pril);font-weight:700}
+
+/* ── Job card ── */
+.jcard{background:var(--surface);border:1px solid var(--b2);border-radius:var(--r);padding:1.2rem;margin-bottom:.9rem;transition:border-color var(--tr),transform var(--tr)}
+.jcard:hover{border-color:var(--pri);transform:translateY(-1px)}
+.jhead{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;margin-bottom:.5rem}
+.jtitle{font-size:.98rem;font-weight:700}
+.jmeta{font-size:.78rem;color:var(--mut);margin-top:2px}
+.jdesc{font-size:.81rem;color:var(--mut);margin-top:.4rem;line-height:1.5}
+.jpills{display:flex;flex-wrap:wrap;gap:5px;margin-top:.7rem}
+.jfoot{font-size:.72rem;color:var(--mut2);margin-top:.5rem}
+
+/* ── Score bar ── */
+.sbar{height:6px;background:var(--s2);border-radius:3px;overflow:hidden;margin-top:6px}
+.sfill{height:100%;border-radius:3px;transition:width .6s ease}
+.shi{background:linear-gradient(90deg,var(--green),var(--cyan))}
+.smid{background:linear-gradient(90deg,var(--yellow),var(--orange))}
+.slo{background:var(--red)}
+
+/* ── Stat card ── */
+.scard{background:var(--surface);border:1px solid var(--b2);border-radius:var(--r);padding:1.2rem;text-align:center}
+.snum{font-size:2rem;font-weight:800;line-height:1}
+.slbl{font-size:.73rem;color:var(--mut);margin-top:5px}
+
+/* ── Ring ── */
+.ring{position:relative;width:64px;height:64px;flex-shrink:0}
+.ring svg{transform:rotate(-90deg)}
+.rbg{fill:none;stroke:var(--s2);stroke-width:5}
+.rfg{fill:none;stroke-width:5;stroke-linecap:round;transition:stroke-dashoffset .6s ease}
+.rlbl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.73rem;font-weight:800}
+
+/* ── Tables ── */
+.twrap{overflow-x:auto;border-radius:var(--rs)}
+table{width:100%;border-collapse:collapse;font-size:.82rem}
+th{background:var(--s2);padding:9px 13px;text-align:left;color:var(--mut);font-weight:600;white-space:nowrap}
+td{padding:9px 13px;border-bottom:1px solid var(--b1)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--s2)}
+.tcg{color:var(--green)}.tcy{color:var(--yellow)}.tcr{color:var(--red)}.tcc{color:var(--cyan)}.tcp{color:var(--purple)}.tcm{color:var(--mut)}
+.mono{font-family:'Cascadia Code','Consolas',monospace;font-size:.8rem}
+.og{color:var(--green);font-weight:700;font-family:monospace}
+.oy{color:var(--yellow);font-weight:700;font-family:monospace}
+.or{color:var(--red);font-weight:700;font-family:monospace}
+
+/* ── Code block ── */
+.code{background:#0d1117;border:1px solid var(--b2);border-radius:var(--rs);padding:1rem 1.2rem;font-family:'Cascadia Code','Consolas',monospace;font-size:.78rem;line-height:1.7;color:#e6edf3;overflow-x:auto;white-space:pre}
+.ck{color:#ff7b72}.cv{color:#79c0ff}.cs{color:#a5d6ff}.cc{color:#8b949e;font-style:italic}.cm{color:#ffa657}
+
+/* ── Trace ── */
+.trace{background:#0d1117;border:1px solid var(--b2);border-radius:var(--rs);padding:.8rem 1rem;font-family:'Cascadia Code','Consolas',monospace;font-size:.77rem;line-height:1.75;color:var(--mut);max-height:240px;overflow-y:auto;white-space:pre-wrap}
+
+/* ── Alert ── */
+.alert{border-radius:var(--rs);padding:11px 15px;margin-bottom:1rem;font-size:.83rem;line-height:1.5}
+.ai{background:#1e3a5f;border:1px solid #3b82f6;color:#93c5fd}
+.as{background:#064e3b;border:1px solid var(--green);color:var(--green)}
+.aw{background:#451a03;border:1px solid var(--yellow);color:var(--yellow)}
+
+/* ── Path flow ── */
+.pflow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:.6rem 0}
+.pnode{background:var(--pri);color:#fff;border-radius:var(--rs);padding:7px 14px;font-size:.82rem;font-weight:600}
+.pnode.pst{background:var(--green);color:#000}
+.pnode.pen{background:var(--cyan);color:#000}
+.parr{color:var(--mut2);font-size:1.1rem}
+
+/* ── Gap row ── */
+.grow{background:var(--s2);border-radius:var(--rs);padding:11px 14px;margin-bottom:7px;display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.ebar{display:flex;gap:3px;margin-top:4px;align-items:center}
+.edot{width:10px;height:10px;border-radius:50%;background:var(--s3)}
+.edot.on{background:var(--yellow)}
+
+/* ── Inner tabs ── */
+.itabs{display:flex;gap:4px;margin-bottom:1.2rem;flex-wrap:wrap}
+.itab{background:var(--s2);border:none;color:var(--mut);padding:7px 14px;border-radius:var(--rs);cursor:pointer;font-size:.8rem;font-weight:500;transition:all var(--tr)}
+.itab.on{background:var(--pri);color:#fff}
+
+/* ── BFS Timeline ── */
+.bfstl{border-left:2px solid var(--b2);padding-left:1.2rem;margin-left:.4rem}
+.bfsi{position:relative;margin-bottom:.9rem}
+.bfsi::before{content:'';position:absolute;left:-1.55rem;top:5px;width:10px;height:10px;border-radius:50%;background:var(--pri);border:2px solid var(--bg)}
+.bfsi.lv0::before{background:var(--green)}
+.bfst{font-weight:600;font-size:.86rem}
+.bfss{font-size:.75rem;color:var(--mut);margin-top:2px}
+
+/* ── Formula ── */
+.formula{background:var(--s2);border-radius:var(--rs);padding:1rem 1.2rem;font-size:.88rem;line-height:2;margin-bottom:.6rem}
+.formula strong{color:var(--cyan)}
+
+/* ── Empty ── */
+.empty{text-align:center;padding:3rem 1rem;color:var(--mut);font-size:.88rem}
+
+/* ── Responsive ── */
+@media(max-width:860px){
+  .g2,.g4{grid-template-columns:1fr}
+  #nav{padding:0 1rem}
+  .pg{padding:1rem}
+  .ntab{padding:6px 10px;font-size:.76rem}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="logo">CareerAI Platform</div>
+  <div class="ntabs">
+    <button class="ntab on" data-p="profile">👤 Profile</button>
+    <button class="ntab" data-p="jobs">💼 Jobs</button>
+    <button class="ntab" data-p="recommend">🎯 Recommendations</button>
+    <button class="ntab" data-p="skillgap">🗺️ Skill Gap</button>
+    <button class="ntab" data-p="dsa">⚙️ DSA Internals</button>
+    <button class="ntab" data-p="complexity">📊 Complexity</button>
+  </div>
+</nav>
+
+<!-- ═══ PAGE: PROFILE ═══ -->
+<div class="pg on" id="pg-profile">
+  <div class="ptitle">Your Profile</div>
+  <div class="psub">Enter your details and skills. The <strong>Trie</strong> provides live O(L) prefix auto-suggest as you type. Your skills are stored in a <strong>Hash Table</strong> for O(1) lookup.</div>
+  <div class="g2">
+    <div>
+      <div class="card">
+        <div class="ctitle">Basic Information</div>
+        <div class="fg"><label>Full Name</label><input id="p-name" placeholder="e.g. Paayush Sharma"/></div>
+        <div class="g2">
+          <div class="fg"><label>Education</label>
+            <select id="p-edu">
+              <option>B.Tech – Cybersecurity</option><option>B.Tech – Computer Science</option>
+              <option>B.Tech – IT</option><option>MCA</option><option>M.Tech</option><option>BCA</option><option>Other</option>
+            </select>
+          </div>
+          <div class="fg"><label>Experience</label>
+            <select id="p-exp">
+              <option value="fresher">Fresher (0 yrs)</option><option value="junior">Junior (1–2 yrs)</option>
+              <option value="mid">Mid (3–5 yrs)</option><option value="senior">Senior (5+ yrs)</option>
+            </select>
+          </div>
+        </div>
+        <div class="fg"><label>Target Role</label>
+          <select id="p-role" onchange="onRoleChange()">
+            <option>Security Analyst</option><option>Penetration Tester</option><option>SOC Analyst</option>
+            <option>Cloud Security Engineer</option><option>DevSecOps Engineer</option><option>Data Scientist</option>
+            <option>Backend Developer</option><option>Full Stack Developer</option><option>ML Engineer</option><option>Network Engineer</option>
+          </select>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ctitle">Add Skills — Trie Prefix Search</div>
+        <div class="fg acwrap">
+          <label>Type a skill (auto-suggest via Trie)</label>
+          <div style="display:flex;gap:8px">
+            <input id="p-ski" placeholder="e.g. Pyth, Kali, Dock..." autocomplete="off" oninput="trieAC(this.value)" onkeydown="skiKD(event)" style="flex:1"/>
+            <button class="btn bgr bsm" onclick="addSkillFromInput()">+ Add</button>
+          </div>
+          <div class="acdrop" id="ac" style="display:none"></div>
+        </div>
+        <div class="tagwrap" id="p-tags"><span style="color:var(--mut2);font-size:.78rem">No skills yet. Type above or click a suggestion.</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="ctitle">Suggested Skills for Target Role</div>
+        <div id="p-rolesugg" style="display:flex;flex-wrap:wrap;gap:6px;min-height:34px"></div>
+        <p style="margin-top:.6rem;font-size:.74rem">Click any pill to add it to your profile.</p>
+      </div>
+      <div class="card">
+        <div class="ctitle">Profile Summary</div>
+        <div id="p-preview"><span style="color:var(--mut2);font-size:.82rem">Complete the form above.</span></div>
+      </div>
+      <button class="btn bfull" style="font-size:.95rem;padding:12px" onclick="runAll()">🔍 Run Recommendations &amp; Skill Gap</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PAGE: JOBS ═══ -->
+<div class="pg" id="pg-jobs">
+  <div class="ptitle">Job Listings</div>
+  <div class="psub"><strong>Hash Table</strong> (chaining) stores all jobs — O(1) insert/search/delete. <strong>Inverted Index</strong> maps skill→[jobIDs] for fast retrieval. Use Merge Sort / Quick Sort to reorder.</div>
+  <div class="g2">
+    <div class="card">
+      <div class="ctitle">Post a New Job</div>
+      <div class="g2">
+        <div class="fg"><label>Title *</label><input id="j-title" placeholder="e.g. Security Analyst"/></div>
+        <div class="fg"><label>Company *</label><input id="j-company" placeholder="e.g. CyberCorp Ltd"/></div>
+      </div>
+      <div class="g2">
+        <div class="fg"><label>Role</label>
+          <select id="j-role">
+            <option>Security Analyst</option><option>Penetration Tester</option><option>SOC Analyst</option>
+            <option>Cloud Security Engineer</option><option>DevSecOps Engineer</option><option>Data Scientist</option>
+            <option>Backend Developer</option><option>Full Stack Developer</option><option>ML Engineer</option><option>Network Engineer</option>
+          </select>
+        </div>
+        <div class="fg"><label>Salary (LPA)</label><input id="j-salary" type="number" placeholder="12" min="1" max="200"/></div>
+      </div>
+      <div class="fg"><label>Location</label><input id="j-loc" placeholder="e.g. Bengaluru / Remote"/></div>
+      <div class="fg"><label>Required Skills (comma-separated)</label><input id="j-skills" placeholder="Python, SIEM, Linux..."/></div>
+      <div class="fg"><label>Description</label><textarea id="j-desc" placeholder="Brief role description..."></textarea></div>
+      <button class="btn bgr" onclick="postJob()">Post Job</button>
+    </div>
+    <div class="card">
+      <div class="ctitle">Data Structure Live State</div>
+      <div class="g2" style="margin-bottom:1rem">
+        <div class="scard"><div class="snum tcc" id="j-htc">0</div><div class="slbl">Jobs in Hash Table</div></div>
+        <div class="scard"><div class="snum tcp" id="j-lf">0.00</div><div class="slbl">Load Factor</div></div>
+        <div class="scard"><div class="snum tcg" id="j-iik">0</div><div class="slbl">Inverted Index Keys</div></div>
+        <div class="scard"><div class="snum tcy" id="j-ts">0</div><div class="slbl">Words in Trie</div></div>
+      </div>
+      <div class="alert ai" style="font-size:.79rem">20 sample jobs across all 10 role categories are loaded automatically on startup.</div>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:.8rem;flex-wrap:wrap">
+    <div class="ctitle" style="margin:0">All Jobs (<span id="j-cnt">0</span>)</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <input id="j-srch" placeholder="Search title / company / role..." style="width:220px;padding:7px 11px;font-size:.82rem" oninput="filterJobs(this.value)"/>
+      <select id="j-srt" style="width:195px;padding:7px 11px;font-size:.82rem" onchange="sortJobs(this.value)">
+        <option value="">— Sort —</option>
+        <option value="sd">Salary ↓ (Merge Sort)</option>
+        <option value="sa">Salary ↑ (Merge Sort)</option>
+        <option value="ta">Title A→Z (Quick Sort)</option>
+        <option value="ra">Role A→Z (Merge Sort)</option>
+      </select>
+    </div>
+  </div>
+  <div id="j-list"><div class="empty">Loading...</div></div>
+</div>
+
+<!-- ═══ PAGE: RECOMMENDATIONS ═══ -->
+<div class="pg" id="pg-recommend">
+  <div class="ptitle">Job Recommendations</div>
+  <div class="psub"><strong>Inverted Index</strong> retrieves candidates → <strong>Jaccard + Cosine</strong> scores each pair → <strong>Min-Heap (K=5)</strong> keeps top results in O(n log K). Cold-start falls back to role defaults.</div>
+  <div id="rec-out"><div class="empty">Fill your profile and click "Run Recommendations" first.</div></div>
+</div>
+
+<!-- ═══ PAGE: SKILL GAP ═══ -->
+<div class="pg" id="pg-skillgap">
+  <div class="ptitle">Skill Gap &amp; Learning Path</div>
+  <div class="psub"><strong>BFS</strong> traverses the role graph for related roles O(V+E). <strong>DFS</strong> explores all reachable roles. <strong>Dijkstra's</strong> shortest path finds the minimum-effort skill learning route through the weighted skill graph.</div>
+  <div id="gap-out"><div class="empty">Select a target role and click "Run Recommendations" first.</div></div>
+</div>
+
+<!-- ═══ PAGE: DSA INTERNALS ═══ -->
+<div class="pg" id="pg-dsa">
+  <div class="ptitle">DSA Internals</div>
+  <div class="psub">Step-by-step visualisations of every data structure operating on your actual data.</div>
+  <div class="itabs">
+    <button class="itab on" onclick="dsaTab('ht',this)">Hash Table</button>
+    <button class="itab" onclick="dsaTab('trie',this)">Trie</button>
+    <button class="itab" onclick="dsaTab('heap',this)">Min-Heap</button>
+    <button class="itab" onclick="dsaTab('graph',this)">Graph</button>
+    <button class="itab" onclick="dsaTab('sort',this)">Sorting</button>
+    <button class="itab" onclick="dsaTab('search',this)">Searching</button>
+  </div>
+
+  <!-- Hash Table -->
+  <div id="dsa-ht">
+    <div class="g2">
+      <div class="card">
+        <div class="ctitle">Hash Table — Separate Chaining</div>
+        <div class="code"><span class="cc">// Polynomial rolling hash</span>
+<span class="ck">function</span> <span class="cv">_hash</span>(key) {
+  <span class="ck">let</span> h = <span class="cs">0</span>;
+  <span class="ck">for</span> (<span class="ck">const</span> ch <span class="ck">of</span> String(key))
+    h = (h * <span class="cs">31</span> + ch.charCodeAt(<span class="cs">0</span>)) % <span class="cm">size</span>;
+  <span class="ck">return</span> h;
+}
+<span class="cc">// Chaining: each bucket is a linked list</span>
+<span class="cc">// Insert  → O(1) avg   O(n) worst</span>
+<span class="cc">// Search  → O(1) avg   O(n) worst</span>
+<span class="cc">// Delete  → O(1) avg   O(n) worst</span>
+<span class="cc">// Space   → O(n)</span></div>
+        <div style="margin-top:1rem">
+          <div class="ctitle">Live Hash Demo</div>
+          <div class="fg"><label>Enter a key (job ID or skill name)</label>
+            <input id="ht-key" placeholder="e.g. J0001 or Python" oninput="htDemo(this.value)"/>
+          </div>
+          <div class="trace" id="ht-out">Type a key to see hash computation...</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ctitle">Top Occupied Buckets</div>
+        <div id="ht-stats" style="font-size:.78rem;color:var(--mut);margin-bottom:.8rem"></div>
+        <div id="ht-buckets"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Trie -->
+  <div id="dsa-trie" style="display:none">
+    <div class="g2">
+      <div class="card">
+        <div class="ctitle">Trie — Prefix Tree</div>
+        <div class="code"><span class="cc">// Each node: children map + isEnd flag</span>
+<span class="ck">class</span> <span class="cv">TrieNode</span> {
+  <span class="cv">ch</span>       = {}; <span class="cc">// char → TrieNode</span>
+  <span class="cv">isEnd</span>    = <span class="ck">false</span>;
+  <span class="cv">original</span> = <span class="cs">''</span>; <span class="cc">// display form</span>
+}
+<span class="cc">// insert("python"):</span>
+<span class="cc">//  root→p→y→t→h→o→n(isEnd=true)</span>
+<span class="cc">// search("py"): walk to 'y' → DFS collect</span>
+<span class="cc">// Time: O(L) insert | O(L+r) search</span>
+<span class="cc">// Space: O(A×L×n)   A=alphabet size</span></div>
+      </div>
+      <div class="card">
+        <div class="ctitle">Live Prefix Search</div>
+        <div class="fg"><label>Type a prefix — DFS collects all matches</label>
+          <input id="trie-in" placeholder="e.g. pen, sec, kub, dock..." oninput="trieDemo(this.value)"/>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;min-height:30px;margin-bottom:.8rem" id="trie-res">
+          <span style="color:var(--mut2);font-size:.8rem">Results appear here.</span>
+        </div>
+        <div class="ctitle">DFS Traversal Trace</div>
+        <div class="trace" id="trie-trace">Start typing to see trace...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Min-Heap -->
+  <div id="dsa-heap" style="display:none">
+    <div class="g2">
+      <div class="card">
+        <div class="ctitle">Min-Heap — Top-K Selection</div>
+        <div class="code"><span class="cc">// Fixed-size K binary min-heap</span>
+<span class="cc">// Parent(i)     = ⌊(i−1)/2⌋</span>
+<span class="cc">// LeftChild(i)  = 2i+1</span>
+<span class="cc">// RightChild(i) = 2i+2</span>
+<span class="ck">function</span> <span class="cv">_siftUp</span>(i) {
+  <span class="ck">while</span> (i > <span class="cs">0</span>) {
+    <span class="ck">const</span> p = (i-<span class="cs">1</span>) >> <span class="cs">1</span>;
+    <span class="ck">if</span> (h[p].score <= h[i].score) <span class="ck">break</span>;
+    [h[p],h[i]] = [h[i],h[p]]; i=p;
+  }
+}
+<span class="cc">// Push: O(log K) | Top-K total: O(n log K)</span>
+<span class="cc">// Space: O(K)</span></div>
+      </div>
+      <div class="card">
+        <div class="ctitle">Heap Array after Last Run</div>
+        <div id="heap-vis"><span style="color:var(--mut2);font-size:.82rem">Run recommendations to populate the heap.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Graph -->
+  <div id="dsa-graph" style="display:none">
+    <div class="g2">
+      <div class="card">
+        <div class="ctitle">Role Graph — Adjacency List</div>
+        <div class="code"><span class="cc">// Weighted undirected graph</span>
+<span class="cc">// Nodes=roles  Edges=transitions  w=difficulty</span>
+<span class="cc">// BFS  → level-order, shortest hops</span>
+<span class="ck">function</span> <span class="cv">bfs</span>(start) {
+  <span class="ck">const</span> q=[{node:start,level:<span class="cs">0</span>}];
+  <span class="ck">const</span> vis=<span class="ck">new</span> Set([start]);
+  <span class="ck">while</span>(q.length){<span class="cc">/* shift + enqueue */</span>}
+}
+<span class="cc">// DFS  → iterative stack</span>
+<span class="cc">// Dijkstra → min-weight path</span>
+<span class="cc">// BFS/DFS: O(V+E) | Dijkstra: O((V+E)logV)</span></div>
+        <div style="margin-top:1rem">
+          <div class="ctitle">Adjacency List</div>
+          <div class="trace" id="adj-list" style="max-height:160px">...</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ctitle">BFS Traversal</div>
+        <div class="fg"><label>Start role</label>
+          <select id="bfs-role" onchange="renderGraphVis()">
+            <option>Security Analyst</option><option>Penetration Tester</option><option>SOC Analyst</option>
+            <option>Cloud Security Engineer</option><option>DevSecOps Engineer</option><option>Data Scientist</option>
+            <option>Backend Developer</option><option>Full Stack Developer</option><option>ML Engineer</option><option>Network Engineer</option>
+          </select>
+        </div>
+        <div id="bfs-out"></div>
+        <div class="ctitle" style="margin-top:1rem">Dijkstra: Shortest Career Path</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:.6rem">
+          <select id="dijk-src" style="flex:1" onchange="renderDijk()">
+            <option>SOC Analyst</option><option>Network Engineer</option><option>Backend Developer</option><option>Data Scientist</option><option>Security Analyst</option>
+          </select>
+          <span style="align-self:center;color:var(--mut)">→</span>
+          <select id="dijk-dst" style="flex:1" onchange="renderDijk()">
+            <option>Penetration Tester</option><option>Cloud Security Engineer</option><option>DevSecOps Engineer</option><option>ML Engineer</option><option>Full Stack Developer</option>
+          </select>
+        </div>
+        <div id="dijk-out"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sorting -->
+  <div id="dsa-sort" style="display:none">
+    <div class="card">
+      <div class="ctitle">Merge Sort vs Quick Sort — Live Race (1 000 runs each)</div>
+      <div class="alert ai">Jobs sorted by salary. Merge Sort is stable. Quick Sort uses Lomuto partition (in-place).</div>
+      <button class="btn bsm bgr" onclick="runSortRace()" style="margin-bottom:1rem">▶ Run Sort Race</button>
+      <div id="sort-out"></div>
+    </div>
+    <div class="g2">
+      <div class="card"><div class="ctitle">Merge Sort</div>
+        <div class="code"><span class="ck">function</span> <span class="cv">mergeSort</span>(arr, cmp) {
+  <span class="ck">if</span>(arr.length <= <span class="cs">1</span>) <span class="ck">return</span> arr;
+  <span class="ck">const</span> m = arr.length >> <span class="cs">1</span>;
+  <span class="ck">const</span> L = mergeSort(arr.slice(<span class="cs">0</span>,m), cmp);
+  <span class="ck">const</span> R = mergeSort(arr.slice(m),  cmp);
+  <span class="ck">return</span> _merge(L, R, cmp);
+}
+<span class="cc">// Stable: YES | O(n log n) | Space: O(n)</span></div>
+      </div>
+      <div class="card"><div class="ctitle">Quick Sort — Lomuto Partition</div>
+        <div class="code"><span class="ck">function</span> <span class="cv">quickSort</span>(arr, lo, hi, cmp) {
+  <span class="ck">if</span>(lo >= hi) <span class="ck">return</span>;
+  <span class="ck">const</span> p = _partition(arr, lo, hi, cmp);
+  quickSort(arr, lo,   p-<span class="cs">1</span>, cmp);
+  quickSort(arr, p+<span class="cs">1</span>, hi,  cmp);
+}
+<span class="cc">// Stable: NO | O(n log n) avg | Space: O(log n)</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Searching -->
+  <div id="dsa-search" style="display:none">
+    <div class="card">
+      <div class="ctitle">Binary Search on Sorted Listings</div>
+      <div class="alert ai">Array sorted by salary using Merge Sort first, then binary search finds the lower-bound index.</div>
+      <div style="display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap">
+        <input id="bs-sal" type="number" placeholder="Min salary LPA (e.g. 10)" style="width:220px"/>
+        <button class="btn bsm" onclick="runBS()">Run Binary Search</button>
+      </div>
+      <div class="ctitle">Step-by-step Trace</div>
+      <div class="trace" id="bs-trace">Enter a salary and click Run.</div>
+      <div id="bs-res" style="margin-top:1rem"></div>
+    </div>
+    <div class="g2">
+      <div class="card"><div class="ctitle">Binary Search — O(log n)</div>
+        <div class="code"><span class="cc">// Lower-bound on sorted array</span>
+<span class="ck">function</span> <span class="cv">bsLower</span>(arr, target, key) {
+  <span class="ck">let</span> lo=<span class="cs">0</span>, hi=arr.length;
+  <span class="ck">while</span>(lo < hi){
+    <span class="ck">const</span> mid = (lo+hi) >> <span class="cs">1</span>;
+    <span class="ck">if</span>(arr[mid][key] < target) lo=mid+<span class="cs">1</span>;
+    <span class="ck">else</span>                        hi=mid;
+  }
+  <span class="ck">return</span> lo;
+}
+<span class="cc">// Time: O(log n) | Space: O(1)</span></div>
+      </div>
+      <div class="card"><div class="ctitle">Linear Search — O(n) baseline</div>
+        <div class="code"><span class="cc">// No pre-sort needed, but slower</span>
+<span class="ck">function</span> <span class="cv">linearSearch</span>(arr, target, key) {
+  <span class="ck">const</span> res = [];
+  <span class="ck">for</span>(<span class="ck">const</span> item <span class="ck">of</span> arr)
+    <span class="ck">if</span>(item[key] >= target) res.push(item);
+  <span class="ck">return</span> res;
+}
+<span class="cc">// Time: O(n) | Space: O(1)</span>
+<span class="cc">// Binary is O(log n) — far faster on large n</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PAGE: COMPLEXITY ═══ -->
+<div class="pg" id="pg-complexity">
+  <div class="ptitle">Complexity Analysis</div>
+  <div class="psub">Full time and space complexity of every structure and algorithm, plus a live browser benchmark.</div>
+  <div class="g4" style="margin-bottom:1.5rem">
+    <div class="scard"><div class="snum tcc" id="cs-j">0</div><div class="slbl">Jobs in Hash Table</div></div>
+    <div class="scard"><div class="snum tcp" id="cs-s">0</div><div class="slbl">Words in Trie</div></div>
+    <div class="scard"><div class="snum tcg" id="cs-r">10</div><div class="slbl">Roles in Graph</div></div>
+    <div class="scard"><div class="snum tcy" id="cs-e">0</div><div class="slbl">Total Graph Edges</div></div>
+  </div>
+  <div class="card">
+    <div class="ctitle">Structure → Operation Complexity</div>
+    <div class="twrap"><table>
+      <thead><tr><th>Structure / Algorithm</th><th>Operation</th><th>Best / Avg</th><th>Worst</th><th>Space</th><th>Used For</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Hash Table</strong> (chaining)</td><td>Insert / Search / Delete</td><td class="og">O(1)</td><td class="oy">O(n)</td><td class="mono">O(n)</td><td>Store &amp; retrieve jobs, skills by ID</td></tr>
+        <tr><td><strong>Inverted Index</strong></td><td>Skill → candidate job IDs</td><td class="og">O(k)</td><td class="oy">O(n)</td><td class="mono">O(n·s)</td><td>Retrieve only relevant jobs — no full scan</td></tr>
+        <tr><td><strong>Trie</strong></td><td>Insert word (length L)</td><td class="og">O(L)</td><td class="og">O(L)</td><td class="mono">O(A·L·n)</td><td>Skill prefix auto-suggest</td></tr>
+        <tr><td><strong>Trie</strong></td><td>Prefix search + DFS collect r results</td><td class="og">O(L+r)</td><td class="oy">O(L+n)</td><td class="mono">O(r)</td><td>Return matching skill names as you type</td></tr>
+        <tr><td><strong>Min-Heap</strong> (size K)</td><td>Push one item (sift-up)</td><td class="og">O(log K)</td><td class="og">O(log K)</td><td class="mono">O(K)</td><td>Maintain top-K scored jobs</td></tr>
+        <tr><td><strong>Min-Heap</strong> (size K)</td><td>Top-K from n candidates</td><td class="og">O(n log K)</td><td class="og">O(n log K)</td><td class="mono">O(K)</td><td>Faster than O(n log n) sort when K≪n</td></tr>
+        <tr><td><strong>Graph</strong> — adj. list</td><td>Add node / edge</td><td class="og">O(1)</td><td class="og">O(1)</td><td class="mono">O(V+E)</td><td>Role and skill relationship representation</td></tr>
+        <tr><td><strong>BFS</strong></td><td>Level-order traversal</td><td class="oy">O(V+E)</td><td class="oy">O(V+E)</td><td class="mono">O(V)</td><td>Find related roles, shortest-hop career path</td></tr>
+        <tr><td><strong>DFS</strong></td><td>Depth-first traversal</td><td class="oy">O(V+E)</td><td class="oy">O(V+E)</td><td class="mono">O(V)</td><td>Explore all reachable roles / skill chains</td></tr>
+        <tr><td><strong>Dijkstra</strong></td><td>Single-source shortest path</td><td class="oy">O((V+E)logV)</td><td class="oy">O((V+E)logV)</td><td class="mono">O(V)</td><td>Minimum-effort skill learning path</td></tr>
+        <tr><td><strong>Merge Sort</strong></td><td>Sort job listings</td><td class="oy">O(n log n)</td><td class="oy">O(n log n)</td><td class="mono">O(n)</td><td>Stable sort by salary / relevance</td></tr>
+        <tr><td><strong>Quick Sort</strong> (Lomuto)</td><td>In-place sort</td><td class="oy">O(n log n)</td><td class="or">O(n²)</td><td class="mono">O(log n)</td><td>Sort by title A→Z (space-efficient)</td></tr>
+        <tr><td><strong>Binary Search</strong></td><td>Lower-bound on sorted array</td><td class="og">O(log n)</td><td class="og">O(log n)</td><td class="mono">O(1)</td><td>Filter sorted listings by salary threshold</td></tr>
+        <tr><td><strong>Linear Search</strong></td><td>Unsorted full scan</td><td class="og">O(1) best</td><td class="or">O(n)</td><td class="mono">O(1)</td><td>Baseline comparison vs binary search</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="ctitle">Similarity Scoring Formulas</div>
+      <div class="formula"><strong>Jaccard Similarity</strong><br>J(A,B) = |A∩B| / |A∪B|</div>
+      <div class="formula"><strong>Cosine Similarity</strong><br>cos(A,B) = (A·B) / (‖A‖ × ‖B‖)</div>
+      <div class="formula"><strong>Combined Score</strong><br>score = 0.5×Jaccard + 0.5×Cosine</div>
+      <p style="font-size:.75rem;margin-top:.5rem">A and B are binary skill vectors. Combined score feeds the Min-Heap.</p>
+    </div>
+    <div class="card">
+      <div class="ctitle">Live Browser Benchmark (5 000 runs each)</div>
+      <button class="btn bsm bgr" onclick="runBenchmark()">▶ Run Benchmark</button>
+      <div style="margin-top:1rem" id="bench-out"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* ═══════════════════════════════════════════════════════
+   DSA 1 — HASH TABLE (separate chaining)
+   ═══════════════════════════════════════════════════════ */
+class HashTable {
+  constructor(size=64){this.size=size;this.buckets=Array.from({length:size},()=>[]);this.count=0}
+  _hash(k){let h=0;for(const c of String(k))h=(h*31+c.charCodeAt(0))%this.size;return h}
+  set(k,v){const b=this._hash(k),ch=this.buckets[b],i=ch.findIndex(e=>e[0]===k);i>=0?ch[i][1]=v:(ch.push([k,v]),this.count++)}
+  get(k){const e=this.buckets[this._hash(k)].find(e=>e[0]===k);return e?e[1]:null}
+  delete(k){const b=this._hash(k),ch=this.buckets[b],i=ch.findIndex(e=>e[0]===k);if(i<0)return false;ch.splice(i,1);this.count--;return true}
+  all(){const o=[];for(const ch of this.buckets)for(const[,v]of ch)o.push(v);return o}
+  loadFactor(){return(this.count/this.size).toFixed(2)}
+  topBuckets(n=10){return this.buckets.map((b,i)=>({idx:i,len:b.length,keys:b.map(e=>e[0])})).filter(x=>x.len>0).sort((a,b)=>b.len-a.len).slice(0,n)}
+}
+
+/* ═══════════════════════════════════════════════════════
+   DSA 2 — INVERTED INDEX  skill → Set<jobId>
+   ═══════════════════════════════════════════════════════ */
+class InvertedIndex {
+  constructor(){this.idx=Object.create(null)}
+  add(skill,id){const k=norm(skill);if(!this.idx[k])this.idx[k]=new Set();this.idx[k].add(id)}
+  remove(id){for(const k in this.idx){this.idx[k].delete(id);if(!this.idx[k].size)delete this.idx[k]}}
+  getCandidates(skills){const s=new Set();for(const sk of skills){const k=norm(sk);if(this.idx[k])for(const id of this.idx[k])s.add(id)}return[...s]}
+  keyCount(){return Object.keys(this.idx).length}
+}
+
+/* ═══════════════════════════════════════════════════════
+   DSA 3 — TRIE (prefix tree with DFS collect)
+   ═══════════════════════════════════════════════════════ */
+class TrieNode{constructor(){this.ch=Object.create(null);this.isEnd=false;this.orig=''}}
+class Trie {
+  constructor(){this.root=new TrieNode();this.size=0}
+  insert(word){if(!word)return;let n=this.root;for(const c of word.toLowerCase()){if(!n.ch[c])n.ch[c]=new TrieNode();n=n.ch[c]}if(!n.isEnd){n.isEnd=true;n.orig=word;this.size++}}
+  search(prefix,limit=10,trace=null){
+    let n=this.root;const lp=prefix.toLowerCase();
+    for(let i=0;i<lp.length;i++){const c=lp[i];if(trace)trace.push(`[${i+1}] char='${c}' → ${n.ch[c]?'found':'NOT FOUND'}`);if(!n.ch[c])return[];n=n.ch[c]}
+    if(trace)trace.push('Prefix node reached — running DFS collect...');
+    const res=[];this._dfs(n,res,limit,trace);return res
+  }
+  _dfs(n,res,lim,trace){if(res.length>=lim)return;if(n.isEnd){if(trace)trace.push(`  → "${n.orig}"`);res.push(n.orig)}for(const[,ch]of Object.entries(n.ch))this._dfs(ch,res,lim,trace)}
+}
+
+/* ═══════════════════════════════════════════════════════
+   DSA 4 — MIN-HEAP  (proper siftUp / siftDown, size K)
+   ═══════════════════════════════════════════════════════ */
+class MinHeap {
+  constructor(k){this.k=k;this.h=[]}
+  _siftUp(i){while(i>0){const p=(i-1)>>1;if(this.h[p].score<=this.h[i].score)break;[this.h[p],this.h[i]]=[this.h[i],this.h[p]];i=p}}
+  _siftDown(i){const n=this.h.length;while(true){let s=i;const l=2*i+1,r=2*i+2;if(l<n&&this.h[l].score<this.h[s].score)s=l;if(r<n&&this.h[r].score<this.h[s].score)s=r;if(s===i)break;[this.h[s],this.h[i]]=[this.h[i],this.h[s]];i=s}}
+  push(item){if(this.h.length<this.k){this.h.push(item);this._siftUp(this.h.length-1)}else if(item.score>this.h[0].score){this.h[0]=item;this._siftDown(0)}}
+  topK(){const c=[...this.h],o=[];while(c.length){let mi=0;for(let i=1;i<c.length;i++)if(c[i].score<c[mi].score)mi=i;o.unshift(c.splice(mi,1)[0])}return o}
+  snapshot(){return this.h.map((x,i)=>({idx:i,parent:i===0?null:(i-1)>>1,left:2*i+1<this.h.length?2*i+1:null,right:2*i+2<this.h.length?2*i+2:null,title:x.title,score:x.score}))}
+}
+
+/* ═══════════════════════════════════════════════════════
+   DSA 5 — GRAPH  (adj list, BFS, DFS, Dijkstra)
+   ═══════════════════════════════════════════════════════ */
+class Graph {
+  constructor(){this.adj=Object.create(null)}
+  addNode(n){if(!this.adj[n])this.adj[n]=[]}
+  addEdge(a,b,w=1){this.addNode(a);this.addNode(b);if(!this.adj[a].find(e=>e.to===b))this.adj[a].push({to:b,w})}
+  addUndirected(a,b,w=1){this.addEdge(a,b,w);this.addEdge(b,a,w)}
+  bfs(start){if(!this.adj[start])return[];const vis=new Set([start]),q=[{node:start,level:0,parent:null}],res=[];while(q.length){const{node,level,parent}=q.shift();res.push({node,level,parent});for(const{to}of this.adj[node]||[])if(!vis.has(to)){vis.add(to);q.push({node:to,level:level+1,parent:node})}}return res}
+  dfs(start){if(!this.adj[start])return[];const vis=new Set(),stk=[start],res=[];while(stk.length){const n=stk.pop();if(vis.has(n))continue;vis.add(n);res.push(n);for(const{to}of[...(this.adj[n]||[])].reverse())if(!vis.has(to))stk.push(to)}return res}
+  dijkstra(start,end){const dist=Object.create(null),prev=Object.create(null),vis=new Set();for(const n of Object.keys(this.adj))dist[n]=Infinity;dist[start]=0;const pq=[{node:start,d:0}];while(pq.length){pq.sort((a,b)=>a.d-b.d);const{node}=pq.shift();if(vis.has(node))continue;vis.add(node);if(node===end)break;for(const{to,w}of this.adj[node]||[]){const nd=dist[node]+w;if(nd<dist[to]){dist[to]=nd;prev[to]=node;pq.push({node:to,d:nd})}}}const path=[];let cur=end;while(cur){path.unshift(cur);cur=prev[cur]}const ok=path.length&&path[0]===start;return{path:ok?path:[],cost:ok?dist[end]:Infinity}}
+  nodeCount(){return Object.keys(this.adj).length}
+  edgeCount(){let c=0;for(const n in this.adj)c+=this.adj[n].length;return c}
+  adjList(){const o={};for(const n in this.adj)o[n]=this.adj[n].map(e=>`${e.to}(${e.w})`);return o}
+}
+
+/* ═══════════════════════════════════════════════════════
+   DSA 6 — MERGE SORT  (stable, O(n log n))
+   ═══════════════════════════════════════════════════════ */
+function mergeSort(arr,cmp){
+  if(arr.length<=1)return arr;
+  const m=arr.length>>1,L=mergeSort(arr.slice(0,m),cmp),R=mergeSort(arr.slice(m),cmp);
+  const o=[];let i=0,j=0;
+  while(i<L.length&&j<R.length)o.push(cmp(L[i],R[j])<=0?L[i++]:R[j++]);
+  return o.concat(L.slice(i)).concat(R.slice(j));
+}
+
+/* ═══════════════════════════════════════════════════════
+   DSA 7 — QUICK SORT  (Lomuto partition, in-place)
+   ═══════════════════════════════════════════════════════ */
+function quickSort(arr,lo,hi,cmp){
+  if(lo>=hi)return;
+  const p=_partition(arr,lo,hi,cmp);
+  quickSort(arr,lo,p-1,cmp);quickSort(arr,p+1,hi,cmp);
+}
+function _partition(arr,lo,hi,cmp){
+  const piv=arr[hi];let i=lo-1;
+  for(let j=lo;j<hi;j++)if(cmp(arr[j],piv)<=0){i++;[arr[i],arr[j]]=[arr[j],arr[i]]}
+  [arr[i+1],arr[hi]]=[arr[hi],arr[i+1]];return i+1;
+}
+
+/* ═══════════════════════════════════════════════════════
+   DSA 8 — BINARY SEARCH  (lower-bound)
+   ═══════════════════════════════════════════════════════ */
+function bsLower(arr,target,key='salary'){
+  let lo=0,hi=arr.length;const trace=[],steps=[];
+  trace.push(`n=${arr.length}  |  find first ${key} ≥ ${target}`);
+  let step=0;
+  while(lo<hi){step++;const mid=(lo+hi)>>1,val=arr[mid][key];
+    trace.push(`Step ${step}: lo=${lo} hi=${hi} mid=${mid} arr[mid].${key}=${val}`);
+    if(val<target){trace.push(`  → ${val}<${target} → lo=${mid+1}`);lo=mid+1}
+    else{trace.push(`  → ${val}≥${target} → hi=${mid}`);hi=mid}}
+  trace.push(`Lower-bound index=${lo}  (${arr.length-lo} results, ${step} steps vs ${arr.length} linear)`);
+  return{index:lo,trace};
+}
+
+/* ═══════════════════════════════════════════════════════
+   SCORING — Jaccard + Cosine
+   ═══════════════════════════════════════════════════════ */
+function jaccard(a,b){const A=new Set(a.map(norm)),B=new Set(b.map(norm));let inter=0;for(const x of A)if(B.has(x))inter++;const u=new Set([...A,...B]).size;return u?inter/u:0}
+function cosine(a,b){const A=new Set(a.map(norm)),B=new Set(b.map(norm));let dot=0;for(const x of A)if(B.has(x))dot++;const mA=Math.sqrt(A.size),mB=Math.sqrt(B.size);return(mA&&mB)?dot/(mA*mB):0}
+function score(a,b){const j=jaccard(a,b),c=cosine(a,b);return{jaccard:j,cosine:c,combined:.5*j+.5*c}}
+
+/* ═══════════════════════════════════════════════════════
+   UTILS
+   ═══════════════════════════════════════════════════════ */
+const SYN={'js':'javascript','ts':'typescript','node':'node.js','nodejs':'node.js','py':'python','ml':'machine learning','dl':'deep learning','kali':'kali linux','burp':'burp suite','msf':'metasploit framework','metasploit':'metasploit framework','aws':'aws cloud','azure':'microsoft azure','gcp':'google cloud','k8s':'kubernetes','tf':'terraform'};
+function norm(s){if(!s)return'';const l=s.trim().toLowerCase();return SYN[l]||l}
+function cap(s){return s?s.charAt(0).toUpperCase()+s.slice(1):s}
+function jid(c){return'J'+String(c).padStart(4,'0')}
+function ring(pct,color){const r=26,circ=2*Math.PI*r,off=circ-(pct/100)*circ;return`<div class="ring"><svg width="64" height="64" viewBox="0 0 64 64"><circle class="rbg" cx="32" cy="32" r="${r}"/><circle class="rfg" cx="32" cy="32" r="${r}" stroke="${color}" stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}"/></svg><div class="rlbl">${pct}%</div></div>`}
+
+/* ═══════════════════════════════════════════════════════
+   DATA — Skills
+   ═══════════════════════════════════════════════════════ */
+const SKILL_LIB=['Python','JavaScript','TypeScript','Java','C++','C#','Go','Rust','Bash','PowerShell','Kotlin','Swift','R','Scala','PHP','Network Security','Penetration Testing','SIEM','Vulnerability Assessment','Incident Response','Threat Intelligence','Malware Analysis','Cryptography','Reverse Engineering','Digital Forensics','Threat Hunting','OSINT','Kali Linux','Burp Suite','Metasploit Framework','Wireshark','Nmap','Shodan','SOC Operations','Log Analysis','SOAR','Active Directory','Zero Trust','Firewall','IDS/IPS','VPN','IAM','PKI','OAuth2','JWT','Risk Management','Compliance','ISO 27001','NIST','GDPR','PCI-DSS','AWS Cloud','Microsoft Azure','Google Cloud','Docker','Kubernetes','Terraform','Ansible','Helm','CI/CD','DevSecOps','Linux','Windows Server','Git','Machine Learning','Deep Learning','TensorFlow','PyTorch','Scikit-learn','Pandas','NumPy','Statistics','Data Visualisation','Tableau','Power BI','Apache Spark','Apache Kafka','Elasticsearch','SQL','MongoDB','PostgreSQL','MySQL','Redis','Cassandra','DynamoDB','React','Angular','Vue','Node.js','Django','Flask','FastAPI','Spring Boot','Express','REST APIs','GraphQL','Microservices','Cisco','BGP/OSPF','TCP/IP','DNS','SD-WAN'];
+
+const ROLE_SKILLS={
+  'Security Analyst':       ['Network Security','SIEM','Incident Response','Vulnerability Assessment','Threat Intelligence','Wireshark','Python','Linux'],
+  'Penetration Tester':     ['Penetration Testing','Kali Linux','Burp Suite','Metasploit Framework','Python','Bash','Nmap','Cryptography','OSINT'],
+  'SOC Analyst':            ['SOC Operations','SIEM','Log Analysis','Incident Response','Threat Intelligence','Wireshark','Python','Linux'],
+  'Cloud Security Engineer':['AWS Cloud','Microsoft Azure','IAM','Terraform','Docker','Kubernetes','Python','Zero Trust','Compliance'],
+  'DevSecOps Engineer':     ['DevSecOps','CI/CD','Docker','Kubernetes','Terraform','Python','Bash','Linux','AWS Cloud','IAM'],
+  'Data Scientist':         ['Python','Machine Learning','Deep Learning','TensorFlow','Scikit-learn','SQL','Statistics','Pandas'],
+  'Backend Developer':      ['Python','Node.js','Java','SQL','MongoDB','Docker','REST APIs','Git'],
+  'Full Stack Developer':   ['React','Node.js','JavaScript','Python','SQL','MongoDB','Docker','Git'],
+  'ML Engineer':            ['Python','Machine Learning','Deep Learning','PyTorch','TensorFlow','Docker','Kubernetes','SQL'],
+  'Network Engineer':       ['Network Security','Firewall','VPN','IDS/IPS','Linux','Wireshark','Cisco','BGP/OSPF'],
+};
+
+const EFFORT={'git':1,'linux':2,'bash':2,'sql':2,'docker':2,'nmap':2,'osint':2,'wireshark':2,'iam':2,'log analysis':2,'pandas':2,'rest apis':2,'compliance':2,'gdpr':2,'python':3,'javascript':3,'java':3,'node.js':3,'react':3,'mongodb':2,'network security':3,'siem':3,'incident response':3,'threat intelligence':3,'kali linux':2,'burp suite':2,'soc operations':3,'aws cloud':3,'microsoft azure':3,'terraform':3,'ci/cd':2,'vulnerability assessment':3,'zero trust':3,'risk management':3,'iso 27001':3,'nist':3,'scikit-learn':3,'statistics':3,'penetration testing':4,'metasploit framework':3,'machine learning':4,'tensorflow':4,'pytorch':4,'kubernetes':4,'cryptography':4,'malware analysis':4,'reverse engineering':4,'digital forensics':4,'deep learning':5,'c++':4};
+
+const ROLE_EDGES=[['Network Engineer','SOC Analyst',2],['Network Engineer','Security Analyst',3],['SOC Analyst','Security Analyst',2],['Security Analyst','Penetration Tester',3],['SOC Analyst','Penetration Tester',4],['Security Analyst','Cloud Security Engineer',3],['Penetration Tester','Cloud Security Engineer',4],['Cloud Security Engineer','DevSecOps Engineer',2],['Backend Developer','DevSecOps Engineer',3],['Full Stack Developer','DevSecOps Engineer',3],['Backend Developer','Full Stack Developer',1],['Data Scientist','ML Engineer',1],['ML Engineer','Data Scientist',1],['ML Engineer','Backend Developer',2],['Backend Developer','ML Engineer',3],['Cloud Security Engineer','ML Engineer',4],['Full Stack Developer','Backend Developer',1],['SOC Analyst','Cloud Security Engineer',4]];
+
+const SAMPLE_JOBS=[
+  {title:'Junior Security Analyst',company:'CyberShield Pvt Ltd',role:'Security Analyst',salary:7,loc:'Bengaluru',skills:['Network Security','SIEM','Linux','Python','Wireshark'],desc:'Monitor network traffic and respond to Level-1 incidents.'},
+  {title:'Senior Security Analyst',company:'Infosys Security',role:'Security Analyst',salary:15,loc:'Hyderabad',skills:['Network Security','SIEM','Incident Response','Threat Intelligence','Python','Wireshark','Vulnerability Assessment'],desc:'Lead threat-hunting and mentor junior analysts.'},
+  {title:'SOC Analyst (L1)',company:'TechDefend India',role:'SOC Analyst',salary:6,loc:'Noida',skills:['SOC Operations','SIEM','Log Analysis','Incident Response','Linux'],desc:'First-level triage in a 24×7 SOC environment.'},
+  {title:'SOC Analyst (L2)',company:'SecOps Hub',role:'SOC Analyst',salary:11,loc:'Remote',skills:['SOC Operations','SIEM','Threat Hunting','Incident Response','Python','Wireshark','Log Analysis'],desc:'Investigate escalated incidents and build detection rules.'},
+  {title:'Penetration Tester',company:'RedTeam Labs',role:'Penetration Tester',salary:10,loc:'Delhi',skills:['Penetration Testing','Kali Linux','Burp Suite','Python','Metasploit Framework','OSINT','Nmap'],desc:'Conduct web and network penetration tests.'},
+  {title:'Senior Penetration Tester',company:'Synack India',role:'Penetration Tester',salary:22,loc:'Remote',skills:['Penetration Testing','Kali Linux','Burp Suite','Metasploit Framework','Python','Cryptography','Reverse Engineering','OSINT'],desc:'Red team engagements and exploit development.'},
+  {title:'Cloud Security Engineer',company:'CloudSafe Solutions',role:'Cloud Security Engineer',salary:14,loc:'Pune',skills:['AWS Cloud','IAM','Terraform','Docker','Kubernetes','Python','Compliance'],desc:'Design and implement cloud-native security controls on AWS.'},
+  {title:'Cloud Security Architect',company:'Wipro Cloud',role:'Cloud Security Engineer',salary:26,loc:'Bengaluru',skills:['AWS Cloud','Microsoft Azure','IAM','Zero Trust','Terraform','Kubernetes','Compliance','Python','Risk Management'],desc:'Architect multi-cloud security postures.'},
+  {title:'DevSecOps Engineer',company:'DevOps Corp',role:'DevSecOps Engineer',salary:16,loc:'Hyderabad',skills:['DevSecOps','CI/CD','Docker','Kubernetes','Python','Bash','AWS Cloud'],desc:'Integrate security tooling into CI/CD pipelines.'},
+  {title:'Senior DevSecOps Engineer',company:'TCS Digital',role:'DevSecOps Engineer',salary:22,loc:'Chennai',skills:['DevSecOps','CI/CD','Docker','Kubernetes','Terraform','Python','Bash','Linux','IAM','Compliance'],desc:'Own the security pipeline for 30+ microservices.'},
+  {title:'Data Scientist',company:'DataMinds Analytics',role:'Data Scientist',salary:12,loc:'Bengaluru',skills:['Python','Machine Learning','Deep Learning','TensorFlow','SQL','Scikit-learn','Pandas'],desc:'Build and deploy ML models for customer churn prediction.'},
+  {title:'Senior Data Scientist',company:'Fractal Analytics',role:'Data Scientist',salary:22,loc:'Mumbai',skills:['Python','Machine Learning','Deep Learning','TensorFlow','PyTorch','SQL','Statistics','Pandas','Apache Spark'],desc:'Lead NLP and recommendation system initiatives.'},
+  {title:'Backend Developer',company:'Fintech Startup',role:'Backend Developer',salary:9,loc:'Bengaluru',skills:['Python','Node.js','SQL','MongoDB','Docker','REST APIs','Git'],desc:'Build RESTful APIs for a payments platform.'},
+  {title:'Senior Backend Engineer',company:'Razorpay',role:'Backend Developer',salary:20,loc:'Bengaluru',skills:['Python','Java','Node.js','SQL','PostgreSQL','Redis','Docker','Kubernetes','Microservices'],desc:'Own backend services for Razorpay Payouts.'},
+  {title:'Full Stack Developer',company:'ProductHive',role:'Full Stack Developer',salary:11,loc:'Remote',skills:['React','Node.js','JavaScript','SQL','MongoDB','Docker','Git'],desc:'Own end-to-end delivery of product features.'},
+  {title:'Senior Full Stack Engineer',company:'Swiggy Tech',role:'Full Stack Developer',salary:18,loc:'Bengaluru',skills:['React','Node.js','TypeScript','SQL','MongoDB','Docker','Kubernetes','GraphQL'],desc:'Lead the consumer-facing ordering experience team.'},
+  {title:'ML Engineer',company:'AI Nexus',role:'ML Engineer',salary:18,loc:'Hyderabad',skills:['Python','Machine Learning','Deep Learning','PyTorch','Docker','Kubernetes','SQL'],desc:'Productionise ML models with MLflow and FastAPI.'},
+  {title:'Senior ML Engineer',company:'Google India',role:'ML Engineer',salary:36,loc:'Hyderabad',skills:['Python','Machine Learning','Deep Learning','TensorFlow','PyTorch','Docker','Kubernetes','Apache Spark','Apache Kafka'],desc:'Large-scale recommendation systems at Google Search.'},
+  {title:'Network Security Engineer',company:'NetGuard Technologies',role:'Network Engineer',salary:8,loc:'Delhi',skills:['Network Security','Firewall','VPN','Wireshark','Linux','IDS/IPS','Cisco'],desc:'Manage firewall policies and VPN infrastructure.'},
+  {title:'Senior Network Engineer',company:'Tata Communications',role:'Network Engineer',salary:16,loc:'Mumbai',skills:['Network Security','Firewall','VPN','IDS/IPS','Linux','Wireshark','Cisco','BGP/OSPF','SD-WAN'],desc:'Design and operate Tier-1 ISP backbone and WAN solutions.'},
+];
+
+/* ═══════════════════════════════════════════════════════
+   GLOBAL STATE
+   ═══════════════════════════════════════════════════════ */
+const HT    = new HashTable(64);
+const II    = new InvertedIndex();
+const TRIE  = new Trie();
+const RG    = new Graph();   // role graph
+const SG    = new Graph();   // skill graph
+
+let userSkills=[], jobCounter=1, lastHeap=null, lastTopK=[];
+
+/* ── Build role graph ── */
+for(const[a,b,w]of ROLE_EDGES)RG.addUndirected(a,b,w);
+
+/* ── Build skill graph ── */
+for(const skills of Object.values(ROLE_SKILLS))
+  for(const a of skills)for(const b of skills)
+    if(a!==b)SG.addEdge(a,b,EFFORT[norm(b)]||2);
+
+/* ── Seed Trie ── */
+for(const s of SKILL_LIB)TRIE.insert(s);
+
+/* ── Load sample jobs ── */
+for(const s of SAMPLE_JOBS){
+  const id=jid(jobCounter++),job={...s,id,posted:new Date().toLocaleDateString('en-IN')};
+  HT.set(id,job);
+  for(const sk of s.skills){II.add(sk,id);TRIE.insert(sk)}
+}
+
+/* ═══════════════════════════════════════════════════════
+   NAVIGATION
+   ═══════════════════════════════════════════════════════ */
+document.querySelectorAll('.ntab').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.pg').forEach(p=>p.classList.remove('on'));
+    document.querySelectorAll('.ntab').forEach(t=>t.classList.remove('on'));
+    document.getElementById('pg-'+btn.dataset.p).classList.add('on');
+    btn.classList.add('on');
+    if(btn.dataset.p==='jobs')      renderJobs(HT.all());
+    if(btn.dataset.p==='recommend') renderRec();
+    if(btn.dataset.p==='skillgap')  renderGap();
+    if(btn.dataset.p==='dsa')       { renderHtVis(); renderGraphVis(); renderDijk(); }
+    if(btn.dataset.p==='complexity'){ updateCStats(); }
+  });
+});
+
+/* ═══════════════════════════════════════════════════════
+   PROFILE PAGE
+   ═══════════════════════════════════════════════════════ */
+function onRoleChange(){
+  const role=document.getElementById('p-role').value;
+  document.getElementById('p-rolesugg').innerHTML=
+    (ROLE_SKILLS[role]||[]).map(s=>`<span class="pill prole" onclick="addSkill('${s}')">${s}</span>`).join('');
+  updatePreview();
+}
+onRoleChange();
+
+['p-name','p-edu','p-exp'].forEach(id=>{
+  document.getElementById(id).addEventListener('input',updatePreview);
+  document.getElementById(id).addEventListener('change',updatePreview);
+});
+
+function trieAC(val){
+  const box=document.getElementById('ac');
+  if(!val.trim()){box.style.display='none';return}
+  const res=TRIE.search(val,10).filter(s=>!userSkills.map(norm).includes(norm(s)));
+  if(!res.length){box.style.display='none';return}
+  box.innerHTML=res.map(s=>{
+    const lv=val.toLowerCase(),ls=s.toLowerCase(),i=ls.indexOf(lv);
+    const hi=i>=0?s.slice(0,i)+`<span class="acmatch">${s.slice(i,i+val.length)}</span>`+s.slice(i+val.length):s;
+    return`<div class="acitem" onclick="pickSkill('${s.replace(/'/g,"\\'")}')">🔹 ${hi}</div>`;
+  }).join('');
+  box.style.display='block';
+}
+
+function pickSkill(s){addSkill(s);document.getElementById('p-ski').value='';document.getElementById('ac').style.display='none'}
+function skiKD(e){if(e.key==='Enter'){e.preventDefault();addSkillFromInput()}if(e.key==='Escape')document.getElementById('ac').style.display='none'}
+function addSkillFromInput(){const v=document.getElementById('p-ski').value.trim();if(v){addSkill(v);document.getElementById('p-ski').value='';document.getElementById('ac').style.display='none'}}
+document.addEventListener('click',e=>{if(!e.target.closest('.acwrap'))document.getElementById('ac').style.display='none'});
+
+function addSkill(s){
+  if(!s||userSkills.map(norm).includes(norm(s)))return;
+  userSkills.push(s);TRIE.insert(s);renderTags();updatePreview();
+}
+function removeSkill(s){userSkills=userSkills.filter(x=>x!==s);renderTags();updatePreview()}
+
+function renderTags(){
+  const c=document.getElementById('p-tags');
+  c.innerHTML=userSkills.length
+    ?userSkills.map(s=>`<span class="tag">${s}<span class="rm" onclick="removeSkill('${s.replace(/'/g,"\\'")}')">✕</span></span>`).join('')
+    :'<span style="color:var(--mut2);font-size:.78rem">No skills yet. Type above or click a suggestion.</span>';
+}
+
+function updatePreview(){
+  const name=document.getElementById('p-name').value||'User';
+  const role=document.getElementById('p-role').value;
+  const req=(ROLE_SKILLS[role]||[]).map(norm),have=userSkills.map(norm);
+  const matched=req.filter(s=>have.includes(s)).length;
+  const pct=req.length?Math.round(matched/req.length*100):0;
+  const col=pct>=60?'var(--green)':pct>=35?'var(--yellow)':'var(--red)';
+  document.getElementById('p-preview').innerHTML=`
+    <div style="display:flex;align-items:center;gap:1.2rem;flex-wrap:wrap">
+      ${ring(pct,col)}
+      <div>
+        <div style="font-weight:700;font-size:1rem">${name}</div>
+        <div style="font-size:.8rem;color:var(--mut);margin-top:2px">${document.getElementById('p-edu').value} &nbsp;·&nbsp; ${document.getElementById('p-exp').options[document.getElementById('p-exp').selectedIndex].text}</div>
+        <div style="margin-top:.5rem;display:flex;gap:5px;flex-wrap:wrap">
+          <span class="badge bp">🎯 ${role}</span>
+          <span class="badge bb">${userSkills.length} skills</span>
+          <span class="badge ${pct>=60?'bg':pct>=35?'by':'br'}">${pct}% readiness</span>
+        </div>
+        <div style="font-size:.75rem;color:var(--mut);margin-top:.4rem">${matched} of ${req.length} required skills matched</div>
+      </div>
+    </div>`;
+}
+
+/* ═══════════════════════════════════════════════════════
+   JOBS PAGE
+   ═══════════════════════════════════════════════════════ */
+function postJob(){
+  const title=document.getElementById('j-title').value.trim();
+  const company=document.getElementById('j-company').value.trim();
+  if(!title||!company){alert('Title and Company are required.');return}
+  const role=document.getElementById('j-role').value;
+  const salary=parseFloat(document.getElementById('j-salary').value)||0;
+  const loc=document.getElementById('j-loc').value.trim()||'India';
+  const skills=document.getElementById('j-skills').value.split(',').map(s=>s.trim()).filter(Boolean);
+  const desc=document.getElementById('j-desc').value.trim();
+  const id=jid(jobCounter++);
+  const job={id,title,company,role,salary,loc,skills,desc,posted:new Date().toLocaleDateString('en-IN')};
+  HT.set(id,job);for(const sk of skills){II.add(sk,id);TRIE.insert(sk)}
+  ['j-title','j-company','j-salary','j-loc','j-skills','j-desc'].forEach(x=>document.getElementById(x).value='');
+  renderJobs(HT.all());
+}
+
+function deleteJob(id){HT.delete(id);II.remove(id);renderJobs(HT.all())}
+
+function renderJobs(jobs){
+  document.getElementById('j-cnt').textContent=HT.count;
+  document.getElementById('j-htc').textContent=HT.count;
+  document.getElementById('j-lf').textContent=HT.loadFactor();
+  document.getElementById('j-iik').textContent=II.keyCount();
+  document.getElementById('j-ts').textContent=TRIE.size;
+  const el=document.getElementById('j-list');
+  if(!jobs.length){el.innerHTML='<div class="empty">No jobs found.</div>';return}
+  el.innerHTML=jobs.map(j=>`
+    <div class="jcard">
+      <div class="jhead">
+        <div>
+          <div class="jtitle">${j.title}</div>
+          <div class="jmeta">🏢 ${j.company} &nbsp;·&nbsp; 🎯 ${j.role} &nbsp;·&nbsp; ₹${j.salary} LPA &nbsp;·&nbsp; 📍 ${j.loc}</div>
+          ${j.desc?`<div class="jdesc">${j.desc}</div>`:''}
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0">
+          <span class="badge bc mono">${j.id}</span>
+          <button class="btn brd bxs" onclick="deleteJob('${j.id}')">Delete</button>
+        </div>
+      </div>
+      <div class="jpills">${j.skills.map(s=>`<span class="pill">${s}</span>`).join('')}</div>
+      <div class="jfoot">Posted: ${j.posted}</div>
+    </div>`).join('');
+}
+
+function filterJobs(q){
+  const lq=q.toLowerCase();
+  renderJobs(HT.all().filter(j=>j.title.toLowerCase().includes(lq)||j.company.toLowerCase().includes(lq)||j.role.toLowerCase().includes(lq)));
+}
+
+function sortJobs(mode){
+  let jobs=HT.all();
+  if(mode==='sd')jobs=mergeSort([...jobs],(a,b)=>b.salary-a.salary);
+  else if(mode==='sa')jobs=mergeSort([...jobs],(a,b)=>a.salary-b.salary);
+  else if(mode==='ta'){const a=[...jobs];quickSort(a,0,a.length-1,(x,y)=>x.title.localeCompare(y.title));jobs=a}
+  else if(mode==='ra')jobs=mergeSort([...jobs],(a,b)=>a.role.localeCompare(b.role));
+  else jobs=HT.all();
+  renderJobs(jobs);
+}
+
+// Initial render
+renderJobs(HT.all());
+
+/* ═══════════════════════════════════════════════════════
+   RUN ALL — Recommendations + Skill Gap
+   ═══════════════════════════════════════════════════════ */
+function runAll(){
+  const K=5,heap=new MinHeap(K);
+  const name=document.getElementById('p-name').value.trim()||'User';
+  const role=document.getElementById('p-role').value;
+  const all=HT.all();
+  if(!all.length){alert('No jobs found.');return}
+
+  // Step 1: Inverted Index candidate retrieval
+  let candidates;
+  if(userSkills.length){
+    const ids=II.getCandidates(userSkills);
+    candidates=ids.map(id=>HT.get(id)).filter(Boolean);
+    if(!candidates.length)candidates=all; // cold-start fallback
+  } else {
+    candidates=all.filter(j=>j.role===role);
+    if(!candidates.length)candidates=all;
+  }
+
+  // Step 2: Score each candidate and push to Min-Heap
+  const ref=userSkills.length?userSkills:(ROLE_SKILLS[role]||[]);
+  for(const job of candidates){
+    const s=score(ref,job.skills);
+    heap.push({...job,...s,score:s.combined});
+  }
+
+  lastHeap=heap; lastTopK=heap.topK();
+
+  // Navigate to recommendations
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.ntab').forEach(t=>t.classList.remove('on'));
+  document.getElementById('pg-recommend').classList.add('on');
+  document.querySelector('[data-p="recommend"]').classList.add('on');
+  renderRec(); renderGap();
+}
+
+/* ═══════════════════════════════════════════════════════
+   RECOMMENDATIONS PAGE
+   ═══════════════════════════════════════════════════════ */
+function renderRec(){
+  const el=document.getElementById('rec-out');
+  if(!lastTopK.length){el.innerHTML='<div class="empty">Fill your profile and click "Run Recommendations" first.</div>';return}
+  const name=document.getElementById('p-name').value.trim()||'User';
+  const role=document.getElementById('p-role').value;
+  const uSet=new Set(userSkills.map(norm));
+  const candCount=userSkills.length?II.getCandidates(userSkills).length||HT.all().length:HT.all().filter(j=>j.role===role).length||HT.all().length;
+
+  el.innerHTML=`
+    <div class="alert as">✅ Recommendations for <strong>${name}</strong> targeting <strong>${role}</strong>. Inverted Index: <strong>${candCount}</strong> candidates → Min-Heap kept top <strong>${lastTopK.length}</strong>.</div>
+    <div style="font-size:.78rem;color:var(--mut);margin-bottom:1.2rem">Score = 0.5×Jaccard + 0.5×Cosine &nbsp;|&nbsp; <span style="color:var(--green)">■</span> Skill you have &nbsp;|&nbsp; <span style="color:var(--red)">■</span> Gap</div>
+    ${lastTopK.map((j,i)=>{
+      const p=Math.round(j.combined*100);
+      const col=p>=60?'var(--green)':p>=35?'var(--yellow)':'var(--red)';
+      const fc=p>=60?'shi':p>=35?'smid':'slo';
+      const have=j.skills.filter(s=>uSet.has(norm(s)));
+      const gap=j.skills.filter(s=>!uSet.has(norm(s)));
+      return`<div class="jcard">
+        <div class="jhead">
+          <div style="flex:1">
+            <div class="jtitle">#${i+1} &nbsp; ${j.title}</div>
+            <div class="jmeta">🏢 ${j.company} &nbsp;·&nbsp; 🎯 ${j.role} &nbsp;·&nbsp; ₹${j.salary} LPA &nbsp;·&nbsp; 📍 ${j.loc||'India'}</div>
+            ${j.desc?`<div class="jdesc">${j.desc}</div>`:''}
+          </div>
+          ${ring(p,col)}
+        </div>
+        <div class="sbar"><div class="sfill ${fc}" style="width:${p}%"></div></div>
+        <div style="font-size:.74rem;color:var(--mut);margin-top:5px;display:flex;gap:1rem;flex-wrap:wrap">
+          <span>Jaccard: <strong style="color:var(--cyan)">${Math.round(j.jaccard*100)}%</strong></span>
+          <span>Cosine: <strong style="color:var(--cyan)">${Math.round(j.cosine*100)}%</strong></span>
+          <span>Combined: <strong style="color:var(--cyan)">${p}%</strong></span>
+        </div>
+        <div class="jpills" style="margin-top:.6rem">
+          ${have.map(s=>`<span class="pill phave">✓ ${s}</span>`).join('')}
+          ${gap.map(s=>`<span class="pill pgap">✗ ${s}</span>`).join('')}
+        </div>
+        <div class="jfoot">ID: ${j.id} · Posted: ${j.posted}</div>
+      </div>`;
+    }).join('')}`;
+}
+
+/* ═══════════════════════════════════════════════════════
+   SKILL GAP PAGE
+   ═══════════════════════════════════════════════════════ */
+function renderGap(){
+  const el=document.getElementById('gap-out');
+  const role=document.getElementById('p-role').value;
+  const req=(ROLE_SKILLS[role]||[]).map(norm);
+  const have=new Set(userSkills.map(norm));
+  const matched=req.filter(s=>have.has(s));
+  const gaps=req.filter(s=>!have.has(s));
+  const pct=req.length?Math.round(matched.length/req.length*100):0;
+  const col=pct>=60?'var(--green)':pct>=35?'var(--yellow)':'var(--red)';
+
+  // BFS
+  const bfsRes=RG.bfs(role);
+  // DFS
+  const dfsRes=RG.dfs(role);
+
+  // Dijkstra through skill graph
+  let dijkHTML='';
+  if(gaps.length>=2){
+    const src=gaps[0],dst=gaps[gaps.length-1];
+    const{path,cost}=SG.dijkstra(src,dst);
+    if(path.length>1){
+      dijkHTML=`<div class="card">
+        <div class="ctitle">Dijkstra's Shortest Learning Path</div>
+        <p style="margin-bottom:.8rem">Min-effort route from <strong style="color:var(--cyan)">${cap(src)}</strong> to <strong style="color:var(--cyan)">${cap(dst)}</strong>. Total effort cost: <strong style="color:var(--yellow)">${cost}</strong>. Edge weights = skill learning effort (1–5).</p>
+        <div class="pflow">
+          ${path.map((p,i)=>`<span class="pnode ${i===0?'pst':i===path.length-1?'pen':''}">${cap(p)}</span>${i<path.length-1?'<span class="parr">→</span>':''}`).join('')}
+        </div>
+      </div>`;
+    }
+  }
+
+  el.innerHTML=`
+    <div class="g2">
+      <div>
+        <div class="card">
+          <div class="ctitle">Role Readiness — ${role}</div>
+          <div style="display:flex;align-items:center;gap:1.2rem;margin-bottom:1rem">
+            ${ring(pct,col)}
+            <div>
+              <div style="font-size:.88rem;font-weight:700">${matched.length} / ${req.length} required skills matched</div>
+              <div style="font-size:.78rem;color:var(--mut);margin-top:3px">${gaps.length} gap${gaps.length!==1?'s':''} remaining</div>
+            </div>
+          </div>
+          <div style="margin-bottom:.5rem;font-size:.78rem;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.05em">Skills You Have ✓</div>
+          <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:.8rem;min-height:28px">
+            ${matched.length?matched.map(s=>`<span class="pill phave">${cap(s)}</span>`).join(''):'<span style="color:var(--mut2);font-size:.8rem">None matched yet — add skills on Profile page.</span>'}
+          </div>
+        </div>
+        <div class="card">
+          <div class="ctitle">Skill Gaps for ${role}</div>
+          ${!gaps.length
+            ?'<div class="alert as">🎉 You already have all required skills for this role!</div>'
+            :gaps.map(s=>{
+                const ef=EFFORT[s]||2,label=cap(s);
+                return`<div class="grow">
+                  <div>
+                    <div style="font-weight:600;font-size:.88rem">${label}</div>
+                    <div class="ebar">${[1,2,3,4,5].map(i=>`<div class="edot ${i<=ef?'on':''}"></div>`).join('')}<span style="font-size:.72rem;color:var(--mut);margin-left:5px">Effort ${ef}/5</span></div>
+                  </div>
+                  <button class="btn bgr bxs" onclick="addSkill('${label}');renderGap()">+ Add</button>
+                </div>`;
+              }).join('')}
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="ctitle">BFS — Related Roles from Role Graph</div>
+          <p style="margin-bottom:.8rem">Level-order traversal from <strong>${role}</strong>. O(V+E).</p>
+          <div class="bfstl">
+            ${bfsRes.map(({node,level,parent})=>`
+              <div class="bfsi lv${level>0?'1':0} ${level===0?'lv0':''}">
+                <div class="bfst">${node}</div>
+                <div class="bfss">Level ${level}${parent?` &nbsp;·&nbsp; from ${parent}`:' &nbsp;·&nbsp; source'}</div>
+              </div>`).join('')}
+          </div>
+        </div>
+        <div class="card">
+          <div class="ctitle">DFS — All Reachable Roles</div>
+          <p style="margin-bottom:.8rem">Iterative stack-based DFS from <strong>${role}</strong>. O(V+E).</p>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            ${dfsRes.map((n,i)=>`<span class="pill ${i===0?'phave':'pneu'}">${i===0?'▶ ':''}${n}</span>`).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+    ${dijkHTML}`;
+}
+
+/* ═══════════════════════════════════════════════════════
+   DSA INTERNALS PAGE
+   ═══════════════════════════════════════════════════════ */
+const DSA_PANELS=['ht','trie','heap','graph','sort','search'];
+function dsaTab(id,btn){
+  DSA_PANELS.forEach(p=>{document.getElementById('dsa-'+p).style.display='none'});
+  document.querySelectorAll('.itab').forEach(t=>t.classList.remove('on'));
+  document.getElementById('dsa-'+id).style.display='block';
+  btn.classList.add('on');
+  if(id==='ht')   {renderHtVis()}
+  if(id==='heap') {renderHeapVis()}
+  if(id==='graph'){renderGraphVis();renderDijk()}
+}
+
+// Hash Table
+function renderHtVis(){
+  const top=HT.topBuckets(10);
+  document.getElementById('ht-stats').innerHTML=`Count: <strong>${HT.count}</strong> &nbsp;|&nbsp; Buckets: <strong>${HT.size}</strong> &nbsp;|&nbsp; Load factor: <strong>${HT.loadFactor()}</strong>`;
+  document.getElementById('ht-buckets').innerHTML=top.length
+    ?top.map(b=>`<div style="display:flex;align-items:center;gap:8px;margin-bottom:5px;font-size:.78rem">
+      <span style="color:var(--mut);width:70px;flex-shrink:0">Bucket ${b.idx}</span>
+      <div style="flex:1;height:14px;background:var(--s2);border-radius:3px;overflow:hidden">
+        <div style="width:${Math.min(100,b.len*15)}%;height:100%;background:var(--pri);border-radius:3px"></div>
+      </div>
+      <span style="color:var(--cyan);width:50px;text-align:right">${b.len} item${b.len>1?'s':''}</span>
+    </div>`).join('')
+    :'<span style="color:var(--mut2);font-size:.8rem">No data.</span>';
+}
+
+function htDemo(key){
+  if(!key){document.getElementById('ht-out').textContent='Type a key to see hash computation...';return}
+  let h=0;const lines=[`Key: "${key}"`];
+  for(let i=0;i<key.length;i++){const p=h;h=(h*31+key.charCodeAt(i))%HT.size;lines.push(`  char[${i}]='${key[i]}'  code=${key.charCodeAt(i)}  h=(${p}×31+${key.charCodeAt(i)})%64 = ${h}`)}
+  lines.push(`→ Bucket index: ${h}`);
+  const hit=HT.get(key);lines.push(hit?`✓ Found: "${hit.title}" @ ${hit.company}`:'(key not found in table)');
+  document.getElementById('ht-out').textContent=lines.join('\n');
+}
+
+// Trie
+function trieDemo(prefix){
+  const trace=[],results=TRIE.search(prefix,12,trace);
+  document.getElementById('trie-res').innerHTML=results.length
+    ?results.map(s=>`<span class="pill prole" onclick="addSkill('${s}')">${s}</span>`).join('')
+    :'<span style="color:var(--mut2);font-size:.8rem">No results.</span>';
+  document.getElementById('trie-trace').textContent=trace.length?trace.join('\n'):'Start typing to see trace...';
+}
+
+// Min-Heap
+function renderHeapVis(){
+  const el=document.getElementById('heap-vis');
+  if(!lastHeap||!lastHeap.h.length){el.innerHTML='<span style="color:var(--mut2);font-size:.82rem">Run recommendations to populate the heap.</span>';return}
+  const snap=lastHeap.snapshot();
+  el.innerHTML=`<div style="font-size:.78rem;color:var(--mut);margin-bottom:.6rem">Heap array — index 0 = minimum score (root). Parent(i)=⌊(i−1)/2⌋.</div>
+    ${snap.map(n=>{
+      const p=Math.round(n.score*100);
+      return`<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+        <div style="font-size:.72rem;color:var(--mut2);width:140px;flex-shrink:0">idx[${n.idx}] p=${n.parent??'—'} L=${n.left??'—'} R=${n.right??'—'}</div>
+        <div style="flex:1;background:var(--s2);border-radius:6px;padding:5px 10px;font-size:.8rem;display:flex;justify-content:space-between;align-items:center">
+          <span>${n.title}</span>
+          <span class="badge ${p>=60?'bg':p>=35?'by':'br'}">${p}%</span>
+        </div>
+      </div>`;
+    }).join('')}
+    <div style="font-size:.74rem;color:var(--mut2);margin-top:.5rem">Min-Heap: every parent score ≤ children. Push: O(log K) · Top-K: O(K log K)</div>`;
+}
+
+// Graph
+function renderGraphVis(){
+  const role=document.getElementById('bfs-role').value;
+  const bfs=RG.bfs(role);
+  document.getElementById('bfs-out').innerHTML=`<div style="font-size:.78rem;color:var(--mut);margin-bottom:.5rem">BFS from <strong>${role}</strong>:</div>
+    <div class="pflow">${bfs.map(({node,level})=>`<span class="pnode ${level===0?'pst':''}" style="font-size:.74rem;padding:5px 10px">${node}<br><span style="font-size:.64rem;opacity:.7">L${level}</span></span>`).join('<span class="parr">·</span>')}</div>`;
+  const adj=RG.adjList();
+  document.getElementById('adj-list').textContent=Object.entries(adj).map(([n,e])=>`${n} → [${e.join(', ')}]`).join('\n');
+}
+
+function renderDijk(){
+  const src=document.getElementById('dijk-src').value;
+  const dst=document.getElementById('dijk-dst').value;
+  if(src===dst){document.getElementById('dijk-out').innerHTML='<span style="color:var(--mut2)">Same source and destination.</span>';return}
+  const{path,cost}=RG.dijkstra(src,dst);
+  const el=document.getElementById('dijk-out');
+  if(!path.length){el.innerHTML='<span style="color:var(--red)">No path found.</span>';return}
+  el.innerHTML=`<div style="font-size:.78rem;color:var(--mut);margin-bottom:.4rem">Shortest path (cost=${cost}):</div>
+    <div class="pflow">${path.map((p,i)=>`<span class="pnode ${i===0?'pst':i===path.length-1?'pen':''}" style="font-size:.78rem;padding:6px 12px">${p}</span>${i<path.length-1?'<span class="parr">→</span>':''}`).join('')}</div>`;
+}
+
+// Sort race
+function runSortRace(){
+  const jobs=HT.all();
+  if(jobs.length<2){document.getElementById('sort-out').innerHTML='<div class="alert aw">Load at least 2 jobs first.</div>';return}
+  const RUNS=1000;
+  let t=performance.now();for(let i=0;i<RUNS;i++)mergeSort([...jobs],(a,b)=>b.salary-a.salary);const ms=(performance.now()-t).toFixed(2);
+  t=performance.now();for(let i=0;i<RUNS;i++){const a=[...jobs];quickSort(a,0,a.length-1,(x,y)=>x.salary-y.salary)}const qs=(performance.now()-t).toFixed(2);
+  t=performance.now();for(let i=0;i<RUNS;i++)[...jobs].sort((a,b)=>b.salary-a.salary);const bi=(performance.now()-t).toFixed(2);
+  const best=Math.min(+ms,+qs,+bi);
+  document.getElementById('sort-out').innerHTML=`<div class="twrap"><table>
+    <thead><tr><th>Algorithm</th><th>Complexity</th><th>Stable?</th><th>n</th><th>${RUNS} runs (ms)</th><th>Per run (ms)</th><th></th></tr></thead>
+    <tbody>
+      <tr><td><strong>Merge Sort</strong></td><td class="oy mono">O(n log n)</td><td class="tcg">Yes</td><td>${jobs.length}</td><td class="tcc mono">${ms}</td><td class="mono">${(+ms/RUNS).toFixed(4)}</td><td>${+ms===best?'🏆':''}</td></tr>
+      <tr><td><strong>Quick Sort (Lomuto)</strong></td><td class="oy mono">O(n log n) avg</td><td class="tcr">No</td><td>${jobs.length}</td><td class="tcc mono">${qs}</td><td class="mono">${(+qs/RUNS).toFixed(4)}</td><td>${+qs===best?'🏆':''}</td></tr>
+      <tr><td>Built-in Array.sort</td><td class="tcm mono">Engine-opt</td><td class="tcg">Yes (V8)</td><td>${jobs.length}</td><td class="tcc mono">${bi}</td><td class="mono">${(+bi/RUNS).toFixed(4)}</td><td>${+bi===best?'🏆':''}</td></tr>
+    </tbody>
+  </table></div>`;
+}
+
+// Binary Search
+function runBS(){
+  const target=parseFloat(document.getElementById('bs-sal').value);
+  if(isNaN(target)){alert('Enter a salary value.');return}
+  const sorted=mergeSort(HT.all(),(a,b)=>a.salary-b.salary);
+  const{index,trace}=bsLower(sorted,target,'salary');
+  document.getElementById('bs-trace').textContent=trace.join('\n');
+  const results=sorted.slice(index);
+  const el=document.getElementById('bs-res');
+  if(!results.length){el.innerHTML='<div class="alert aw">No jobs at or above that salary.</div>';return}
+  el.innerHTML=`<div class="alert ai">Found ${results.length} job(s) ≥ ₹${target} LPA — binary search took ≤${Math.ceil(Math.log2(sorted.length+1))} steps vs ${sorted.length} linear.</div>
+    ${results.map(j=>`<div class="jcard"><div class="jhead"><div><div class="jtitle">${j.title}</div><div class="jmeta">${j.company} &nbsp;·&nbsp; ₹${j.salary} LPA</div></div><span class="badge bg">₹${j.salary} LPA</span></div></div>`).join('')}`;
+}
+
+/* ═══════════════════════════════════════════════════════
+   COMPLEXITY PAGE
+   ═══════════════════════════════════════════════════════ */
+function updateCStats(){
+  document.getElementById('cs-j').textContent=HT.count;
+  document.getElementById('cs-s').textContent=TRIE.size;
+  document.getElementById('cs-r').textContent=RG.nodeCount();
+  document.getElementById('cs-e').textContent=RG.edgeCount()+SG.edgeCount();
+}
+
+function runBenchmark(){
+  const jobs=HT.all();
+  if(jobs.length<5){document.getElementById('bench-out').innerHTML='<div class="alert aw">Load at least 5 jobs first.</div>';return}
+  const RUNS=5000,ref=userSkills.length?userSkills:['Python','Linux'],rows=[];
+  let t;
+  t=performance.now();for(let i=0;i<RUNS;i++)HT.get(jobs[i%jobs.length].id);rows.push(['Hash Table get()',RUNS,(performance.now()-t).toFixed(2)+'ms','O(1) avg','og']);
+  const tsk=['Python','Linux'];
+  t=performance.now();for(let i=0;i<RUNS;i++)II.getCandidates(tsk);rows.push(['Inverted Index getCandidates()',RUNS,(performance.now()-t).toFixed(2)+'ms','O(k)','og']);
+  t=performance.now();for(let i=0;i<RUNS;i++)jobs.filter(j=>j.skills.some(s=>tsk.map(norm).includes(norm(s))));rows.push(['Full scan (baseline)',RUNS,(performance.now()-t).toFixed(2)+'ms','O(n)','or']);
+  t=performance.now();for(let i=0;i<RUNS;i++)TRIE.search('py',10);rows.push(['Trie.search("py")',RUNS,(performance.now()-t).toFixed(2)+'ms','O(L+r)','og']);
+  t=performance.now();for(let i=0;i<500;i++)mergeSort([...jobs],(a,b)=>b.salary-a.salary);rows.push(['Merge Sort (salary)','500×',(performance.now()-t).toFixed(2)+'ms','O(n log n)','oy']);
+  t=performance.now();for(let i=0;i<500;i++){const a=[...jobs];quickSort(a,0,a.length-1,(x,y)=>x.salary-y.salary)}rows.push(['Quick Sort (salary)','500×',(performance.now()-t).toFixed(2)+'ms','O(n log n)','oy']);
+  const sorted=mergeSort([...jobs],(a,b)=>a.salary-b.salary);
+  t=performance.now();for(let i=0;i<RUNS;i++)bsLower(sorted,10,'salary');rows.push(['Binary Search (salary≥10)',RUNS,(performance.now()-t).toFixed(2)+'ms','O(log n)','og']);
+  t=performance.now();for(let i=0;i<RUNS;i++)score(ref,jobs[i%jobs.length].skills);rows.push(['Jaccard + Cosine scoring',RUNS,(performance.now()-t).toFixed(2)+'ms','O(|A|+|B|)','og']);
+  t=performance.now();for(let i=0;i<RUNS;i++)RG.bfs('Security Analyst');rows.push(['Graph BFS',RUNS,(performance.now()-t).toFixed(2)+'ms','O(V+E)','oy']);
+  t=performance.now();for(let i=0;i<RUNS;i++)RG.dijkstra('SOC Analyst','ML Engineer');rows.push(['Dijkstra shortest path',RUNS,(performance.now()-t).toFixed(2)+'ms','O((V+E)logV)','oy']);
+
+  document.getElementById('bench-out').innerHTML=`<div class="twrap"><table>
+    <thead><tr><th>Operation</th><th>Runs</th><th>Total Time</th><th>Complexity</th></tr></thead>
+    <tbody>${rows.map(([op,r,t,c,cls])=>`<tr><td>${op}</td><td style="color:var(--mut)">${r}</td><td class="tcc mono">${t}</td><td class="${cls} mono">${c}</td></tr>`).join('')}</tbody>
+  </table></div>`;
+  updateCStats();
+}
+</script>
+</body>
+</html>
